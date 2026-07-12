@@ -6,6 +6,61 @@
 
 ---
 
+## 安装（从 GitHub 下载后）
+
+这是一份 WorkBuddy Skill。下载后放进你的 WorkBuddy 技能目录即可生效。
+
+**1. 下载**
+
+```bash
+git clone https://github.com/DreamEiffel/resume-optimizer-plus.git
+```
+
+或者直接 Download ZIP 解压。
+
+**2. 安装到 WorkBuddy**
+
+把 `skill/` 文件夹复制到：
+
+| 系统 | 路径 |
+|------|------|
+| Windows | `C:\Users\<你的用户名>\.workbuddy\skills\resume-optimizer\` |
+| macOS / Linux | `~/.workbuddy/skills/resume-optimizer/` |
+
+目标路径里应该有 `SKILL.md`、`scripts/`、`references/` 三个在根目录。
+
+**3. 开始使用**
+
+在 WorkBuddy 对话里输入：
+
+> 帮我分析这份简历和 JD
+
+然后把简历文件和 JD 文件拖进对话。如果知道自己的 MBTI 类型也可以一并告诉它。
+
+### 没有 WorkBuddy？其他 Agent 一样用
+
+这个 Skill 的核心是**平台无关的**——两个 Python 脚本 + 一份 JSON 数据契约，不绑定任何特定 Agent。
+
+| 组件 | 作用 | 平台 |
+|------|------|:--:|
+| `scripts/extract_text.py` | .docx/.pdf/.txt → 纯文本 | 任意 Python 环境 |
+| `scripts/build_dashboard.py` | analysis.json → 自包含 HTML | 任意 Python 环境 |
+| `data/analysis.json` | 数据契约样例（含全字段） | 任意 LLM 按此格式产出分析 |
+| `references/` | JD 拆解、STAR 重写、HTML 布局指南 | 给 Agent 看的"怎么做"手册 |
+| `dashboard.html` | 最终交付物 | 任意浏览器双击打开 |
+
+**在其他 Agent 中的用法和 WorkBuddy 一样：**
+
+1. 把简历/JD 文件路径交给 Agent
+2. Agent 调 `extract_text.py` 提取文本
+3. Agent 按 `references/` 指南分析，生成 `analysis.json`
+4. Agent 调 `build_dashboard.py` 渲染 `dashboard.html`
+5. 把 HTML 给用户
+
+**唯一平台相关的只有 `SKILL.md`**（WorkBuddy 的触发词/工作流格式）——其他 Agent 用户可以不看它，直接拿下面这两个脚本跑：
+
+---
+
 ## 怎么用（10 秒上手）
 
 ```
@@ -20,20 +75,20 @@
                            └─────────────────────┘
 ```
 
-### 方式 A：直接在 WorkBuddy 对话里用
+在 WorkBuddy 里，安装后直接在对话中说「帮我分析这份简历和 JD」即可，剩下的自动完成。
 
-把 `skill/` 目录放入 WorkBuddy 技能路径，对话中说"帮我分析这份简历和 JD"，附上文件即可。
-
-### 方式 B：手动跑脚本
+### 不用 WorkBuddy？手动脚本也能跑
 
 ```bash
-# 1. 提取文本
+# 1. 提取文件文本
 python skill/scripts/extract_text.py --input 简历.docx --output resume.txt
 python skill/scripts/extract_text.py --input JD.docx --output jd.txt
 
 # 2. 渲染仪表板（需已有 analysis.json）
 python skill/scripts/build_dashboard.py --analysis analysis.json --output dashboard.html
 ```
+
+两个脚本都是纯 Python 标准库，`extract_text.py` 首次处理 .docx/.pdf 时会自动安装 `python-docx`/`pypdf`。
 
 ---
 
