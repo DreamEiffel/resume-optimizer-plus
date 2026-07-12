@@ -1,98 +1,109 @@
 # 简历优化师（resume-optimizer） `v2.0.2`
 
-一个面向求职场景的简历诊断与面试准备工具。输入简历文件 + 岗位 JD，输出包含匹配度评估、竞争力分析、STAR 经历重构、MBTI 适配、面试追问预案的**自包含 HTML 仪表板**。
+把一份简历和一份岗位 JD 扔进去，出来一个**可直接打开的 HTML 仪表板**——告诉你匹配度多少、强在哪弱在哪、经历怎么改、面试会被问什么。
 
-> 适用场景：互联网 / 快消 / 物流 / 金融等行业的校招、实习、社招简历诊断。
+> 适用：互联网、快消、物流、金融等行业的校招 / 实习 / 社招。
 
-## 一、能力概览
+---
 
-### HTML 仪表板（5 个 Tab）
-
-| Tab | 内容 |
-|-----|------|
-| 🎯 匹配度 | 综合匹配分 + **6 维 SVG 雷达图**（学历/技能/经验/工具/素质/加分）+ 命中/缺失关键词 + HR 诊断 |
-| 💪 竞争力 | 总评 + 3 条优势（附原文佐证）+ 3 条劣势（附影响与改进建议） |
-| 🛠 简历优化 | 按优先级排序的调整建议 + STAR 经历重构 |
-| 🧬 MBTI 适配 | 适配度评级 + 角色画像 + 优势方向 + 面试盲区与应对 |
-| 🎤 面试准备 | 1/3 分钟自我介绍 + **分类追问预案**（🔥刁钻 / 📋常规 / 🔍深度，5~10 条可筛选） |
-
-### 数据可靠性
-
-- 每条匹配关键词的 `evidence` 必须为简历原文的精确子串——发布前自动化校验拦截任意不一致。
-- 仪表板数据仅存浏览器 `localStorage`（沙箱环境自动降级内存），不上传外部服务。
-
-## 二、项目结构
+## 怎么用（10 秒上手）
 
 ```
-项目根目录/
-├── skill/                              Skill 包，2 个脚本
-│   ├── SKILL.md                        技能定义
+给文件                        出结果
+┌──────────┐               ┌─────────────────────┐
+│ 简历.docx │──┐            │  📊 dashboard.html   │
+│ JD.docx   │──┤  分析渲染   │  ├ 雷达图 + 匹配度   │
+│ MBTI(可选)│──┘            │  ├ 优势劣势拆解      │
+└──────────┘               │  ├ 简历逐条改法      │
+                           │  ├ 性格适配建议      │
+                           │  └ 面试追问题库      │
+                           └─────────────────────┘
+```
+
+### 方式 A：直接在 WorkBuddy 对话里用
+
+把 `skill/` 目录放入 WorkBuddy 技能路径，对话中说"帮我分析这份简历和 JD"，附上文件即可。
+
+### 方式 B：手动跑脚本
+
+```bash
+# 1. 提取文本
+python skill/scripts/extract_text.py --input 简历.docx --output resume.txt
+python skill/scripts/extract_text.py --input JD.docx --output jd.txt
+
+# 2. 渲染仪表板（需已有 analysis.json）
+python skill/scripts/build_dashboard.py --analysis analysis.json --output dashboard.html
+```
+
+---
+
+## 仪表板里有什么（5 个 Tab）
+
+### 🎯 匹配度
+- **综合匹配分数**（0-100）+ 进度条
+- **6 维 SVG 雷达图**一眼看强弱——学历、核心技能、实操经验、工具系统、综合素质、加分项
+- 已命中关键词列表（每条附简历原文出处）
+- 缺失关键词（JD 要了但你没写）
+- 一段 HR 视角的 3 秒诊断
+
+### 💪 竞争力优劣势
+- 总体竞争力评语（200 字）
+- 3 条优势，每条附「简历原文摘录」作为佐证
+- 3 条劣势，每条附「影响评估」+「可落地的改进建议」
+
+### 🛠 简历优化
+- 按优先级（高/中/低）排序的调整建议，每条说清楚：**改哪、怎么改、为什么有效**
+- 2~3 段经历用 **STAR 法则**（情境→任务→行动→结果）重写，左边放原文、右边放优化版
+
+### 🧬 MBTI 适配
+- 岗位性格画像 + 适配度评级（高/中/低）
+- 3 条优势发挥方向（你的性格在岗位上怎么用）
+- 3 个面试盲区及应对策略（面试官会抓住你的性格弱点问什么）
+
+### 🎤 面试准备
+- **1 分钟版 + 3 分钟版**自我介绍（直接可以拿来背）
+- **5~10 条追问预案**，按难度分成三个筛选页：
+  - 🔥 刁钻——压力题、边界场景（"你没做过凭什么胜任？"）
+  - 📋 常规——高频题（"介绍你的项目""为什么选我们"）
+  - 🔍 深度——技术挖坑题（"索引怎么优化的？讲具体步骤"）
+
+### 附赠：投递追踪器
+- 记录每次投递的公司、岗位、进展（简历过筛 → 一面 → 二面 → Offer）
+- 自动生成转化漏斗（投了多少→过了多少→面了多少→拿了几个 Offer）
+
+---
+
+## 项目结构
+
+```
+├── skill/                          # 核心 Skill 包
+│   ├── SKILL.md                    技能定义（触发词、工作流、数据契约）
 │   ├── scripts/
-│   │   ├── extract_text.py             .docx/.pdf/.txt/.md → 纯文本
-│   │   └── build_dashboard.py          analysis.json → 自包含 HTML
-│   └── references/
-│       ├── example-analysis.json       数据契约样例
-│       ├── file-ingest-guide.md        文件输入参考
-│       ├── jd-extraction-guide.md      JD 拆解参考
-│       ├── star-playbook.md            STAR 重写参考
-│       └── html-spec.md                HTML 模块布局说明
+│   │   ├── extract_text.py         .docx/.pdf/.txt/.md → 纯文本
+│   │   └── build_dashboard.py      analysis.json → 自包含 HTML
+│   └── references/                 参考文档（JD拆解、STAR、HTML规范等）
 │
-├── data/                               样例数据 & 解析器回归样本
-│   ├── analysis.json                   数据契约样例
-│   ├── applications.json               投递记录样例
-│   └── samples/                        sample.docx / sample.pdf
+├── data/                           样例数据
+│   ├── analysis.json               完整 v2.0.2 契约样例
+│   ├── applications.json           投递记录样例
+│   └── samples/                    PDF/DOCX 解析器回归样本
 │
-├── test-runs/                          2 份端到端产物
-│   ├── demo-3/                         陈宇轩·Java (72%)
-│   └── demo-4/                         林嘉豪·物流专员 (80%)
+├── test-runs/                      端到端验证产物
+│   ├── demo-3/                     陈宇轩·Java 开发 (72%·INTJ)
+│   └── demo-4/                     林嘉豪·物流专员 (80%·INFJ)
 │
-├── tests/
-│   └── test_record.md                  测试记录
-│
-├── iteration/
-│   └── iteration_log.md                版本历史 + 4 例 5 步法迭代复盘
-│
+├── tests/          test_record.md
+├── iteration/      iteration_log.md（4 例 5 步法迭代复盘）
 └── README.md
 ```
 
-## 三、使用方式
+---
 
-### 在 WorkBuddy 中使用
+## 设计原则
 
-将 `skill/` 目录复制到 WorkBuddy 技能路径后，对话中直接提供简历和 JD 文件即可触发：
-
-```
-用户：这是我的简历和投递 JD
-Agent：提取文本 → 分析 → 渲染仪表板 → 呈现 HTML
-```
-
-### 手动运行脚本
-
-```bash
-# 1. 提取文件文本
-python skill/scripts/extract_text.py --input "简历.docx" --output resume.txt
-python skill/scripts/extract_text.py --input "JD.docx" --output jd.txt
-
-# 2. 渲染仪表板（需已有 analysis.json）
-python skill/scripts/build_dashboard.py \
-  --analysis analysis.json \
-  --output dashboard.html
-```
-
-### 仪表板内置功能
-
-- 投递追踪器：记录公司/岗位/进展，≥3 条自动生成转化漏斗
-- 导出/导入：JSON 格式备份与恢复
-- 重新分析：将当前内容打包为提示词，贴回对话即可刷新分析
-
-## 四、设计约束
-
-- `analysis.json` 中 `evidence` 和 `starResults[].original` 必须为原文精确子串，每轮产出后自动校验。
-- `mbtiAnalysis.provided=false` 时前端提示填写而非报错。
-- 仪表板自包含，无外部 CDN 依赖。
-- 沙箱 iframe / `file://` 协议下通过 `store` 适配层降级内存运行。
-
-## 五、版本
-
-- 当前版本：`v2.0.2`
-- 迭代历史详见 `iteration/iteration_log.md`
+| 原则 | 说明 |
+|------|------|
+| **原文不可篡改** | `evidence` 和 `original` 必须是简历原文精确子串，发布前自动校验——写不出证据就留空，不编造 |
+| **零依赖展示** | 仪表板是单个 HTML 文件，无 CDN、无外部 CSS/JS，双击即开 |
+| **沙箱不崩** | `localStorage` 不可用自动降级内存，iframe / `file://` 下也能正常渲染 |
+| **不上传数据** | 所有数据存在浏览器本地，用户可导出/导入 JSON 备份 |
